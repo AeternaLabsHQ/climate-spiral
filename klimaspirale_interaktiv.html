@@ -4,6 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="preload" as="font" type="font/woff2" href="fonts/dm-sans-latin.woff2" crossorigin />
+<link rel="preload" as="font" type="font/woff2" href="fonts/ibm-plex-mono-400-latin.woff2" crossorigin />
 <meta name="description" content="Interaktive 3D-Klimaspirale: globale Temperaturabweichung nach NASA GISTEMP v4 (1880–heute), Basiszeitraum 1951–1980. Zweisprachig DE/EN." />
 <meta property="og:title" content="Klimaspirale 3D — interaktiv" />
 <meta property="og:description" content="Interaktive 3D-Klimaspirale: globale Temperaturabweichung nach NASA GISTEMP v4 (1880–heute), Basiszeitraum 1951–1980. Zweisprachig DE/EN." />
@@ -871,6 +873,11 @@ function stackYs(desired, gap, minY, maxY){
 const easeInOut = (x) => { x = clamp01(x); return x < 0.5 ? 2*x*x : 1 - Math.pow(-2*x+2,2)/2; };
 const DEG = Math.PI/180;
 let HFUN = 8.0, hgtDirty = false;   // funnel height (years-per-height); adjustable via the Höhe slider
+// Sprite labels bake their text into a canvas texture ONCE; they cannot restyle themselves when a
+// webfont arrives later. buildScene() runs synchronously at startup, always before the woff2 is in,
+// so every label is baked in whatever the fallback happens to be — harmless on desktop (system-ui =
+// Segoe UI), but on Android system-ui is the device font and the labels came out unreadable.
+let fontsDirty = false;             // set once document.fonts.ready resolves -> one rebuild in the loop
 const T_INTRO = 0.03, T_BUILD_END = 0.80, T_TILT_END = 0.90, BUILD_DECAY = 1.7;
 
 // Sprachliste: aus I18N abgeleitet — eine neue Sprache erscheint automatisch im Umschalter,
@@ -896,7 +903,7 @@ function infoDict(lang){ return Object.assign({}, INFO.en, INFO[lang]); }
 // font-family-String für Sprachen, deren Latin-Subset-Webfonts (DM Sans etc.) keine passenden
 // Glyphen mitbringen. Fehlt er (alle heutigen Sprachen), bleibt das Verhalten unverändert — sowohl
 // DOM (applyI18n) als auch Canvas (makeTextSprite) fallen auf den bisherigen Default zurück.
-const DEFAULT_FONT_STACK = '"DM Sans", system-ui, Arial, sans-serif';
+const DEFAULT_FONT_STACK = '"DM Sans", Arial, Helvetica, sans-serif';
 function activeFontStack(){ return langDict(LANG).stack || DEFAULT_FONT_STACK; }
 const cylOn = new Set([1.5]);   // ring values whose guide cylinder is visible; default: only 1.5 °C
 const parisCylOn = new Set();   // Paris guide cylinders (by pre-industrial threshold 1.5/2.0) that are visible
@@ -1082,7 +1089,7 @@ function setHeadYear(sp, yr){
   sp.userData.year=yr;
   const {cv,tex}=sp.userData, x=cv.getContext("2d");
   x.clearRect(0,0,cv.width,cv.height);
-  x.font='700 56px "DM Sans", system-ui, Arial, sans-serif'; x.textAlign="left"; x.textBaseline="middle";
+  x.font='700 56px "DM Sans", Arial, Helvetica, sans-serif'; x.textAlign="left"; x.textBaseline="middle";
   x.lineJoin="round"; x.strokeStyle="rgba(6,5,4,0.95)"; x.lineWidth=7;
   x.shadowColor="rgba(6,5,4,0.95)"; x.shadowBlur=14; x.strokeText(yr,14,46);
   x.shadowBlur=0; x.strokeText(yr,14,46);
@@ -1105,7 +1112,7 @@ function setCO2Head(sp, ppm){
   sp.userData.txt=txt;
   const {cv,tex}=sp.userData, x=cv.getContext("2d");
   x.clearRect(0,0,cv.width,cv.height);
-  x.font='700 46px "DM Sans", system-ui, Arial, sans-serif'; x.textAlign="left"; x.textBaseline="middle";
+  x.font='700 46px "DM Sans", Arial, Helvetica, sans-serif'; x.textAlign="left"; x.textBaseline="middle";
   x.lineJoin="round"; x.strokeStyle="rgba(6,5,4,0.95)"; x.lineWidth=7;
   x.shadowColor="rgba(6,5,4,0.95)"; x.shadowBlur=14; x.strokeText(txt,14,46);
   x.shadowBlur=0; x.strokeText(txt,14,46);
@@ -1803,7 +1810,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now-last)/1000); last = now;
   if (playing) { tNorm += dt*0.02*speed; if (tNorm>=1){ tNorm=1; setPlaying(false); } document.getElementById("scrub").value=tNorm; }
-  if (hgtDirty) { buildScene(true); hgtDirty=false; }   // rebuild at most once per frame on height changes
+  if (hgtDirty || fontsDirty) { buildScene(true); hgtDirty=false; fontsDirty=false; }   // rebuild at most once per frame on height changes / webfont arrival
   if (flat2D !== flat2DTarget) {
     const step = dt/morphDur;                              // 3D<->top-down morph (manual ~0.9 s, auto pole-snap ~1.5 s)
     flat2D += (flat2DTarget>flat2D ? step : -step); flat2D = clamp01(flat2D);
@@ -2006,7 +2013,7 @@ function applyI18n(){ document.documentElement.lang=LANG; const T=langDict(LANG)
 }
 
 // callout widths are measured against the live font — re-measure once the webfont has actually loaded
-if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(G) for(const ev of [...(G.events||[]),...(G.ninos||[])]){ ev.w=0; ev.h=0; } });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(G) for(const ev of [...(G.events||[]),...(G.ninos||[])]){ ev.w=0; ev.h=0; } fontsDirty = true; });
 
 resize(); applyI18n(); buildScene(); setPlaying(true);
 requestAnimationFrame(loop);
