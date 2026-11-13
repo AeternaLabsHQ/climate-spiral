@@ -44,6 +44,10 @@ logs/
 # Privater Arbeitsbereich (nie veroeffentlichen)
 /private/
 
+# Session-Protokoll des /close-Rituals: internes Arbeitsprotokoll, bleibt lokal.
+# War vom 10.09. bis 13.11.2026 versehentlich versioniert (alte Fassungen stehen in der Historie).
+/SESSION_LOG.md
+
 # Render-Ausgaben generisch (Root-/*.mp4-Regel oben greift nur im Root)
 renders/
 
