@@ -76,8 +76,9 @@ source/exchange form of the data.
 |---|---|
 | Global | NASA **GISTEMP v4** (`GLB.Ts+dSST`) |
 
-> Note on updates: NASA `data.giss.nasa.gov` blocks automated fetches. The mirror used is
-> `datasets/global-temp` (datahub) → `data/monthly.csv`, rows `Source=GISTEMP`.
+> Note on updates: fetch `GLB.Ts+dSST.csv` directly from NASA `data.giss.nasa.gov`. Automated
+> requests there occasionally time out or get blocked; retrying later has worked so far. The
+> datahub mirror (`datasets/global-temp`) is no longer usable, it stopped at 2025-12.
 
 ### Single Source of Truth: `scripts/sync-data.mjs`
 
