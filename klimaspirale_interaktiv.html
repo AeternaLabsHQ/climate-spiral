@@ -1768,10 +1768,13 @@ function snapshot(){
     x.fillStyle="#A8A29E"; x.font=`500 34px ${activeFontStack()}`; x.fillText(d[0][0]+"–"+d[d.length-1][0], W/2, 188);
     x.fillStyle="#E8E4DD"; x.font='600 50px "IBM Plex Mono", monospace'; x.fillText(T.months[d[li][1]-1]+" "+d[li][0]+"   "+fmtSigned(val)+" °C", W/2, 262);
     // CO2 reading for the SAME month — the curve itself is dropped from the card (the year axis is
-    // hidden for portrait crop), so the value carries the statement instead.
+    // hidden for portrait crop), so the value carries the statement instead. Mauna Loa usually
+    // trails GISTEMP by a month: past the end of the CO2 series the card names the CO2 month
+    // explicitly instead of silently passing off an older value as the temperature month's.
     const co2Row = CO2[Math.min(li, CO2.length-1)];
+    const co2Lag = li >= CO2.length ? "  ("+T.months[co2Row[1]-1]+" "+co2Row[0]+")" : "";
     x.fillStyle=CO2_CSS; x.font='600 42px "IBM Plex Mono", monospace';
-    x.fillText(Math.round(co2Row[2])+" ppm CO₂", W/2, 318);
+    x.fillText(Math.round(co2Row[2])+" ppm CO₂"+co2Lag, W/2, 318);
     x.fillStyle="#A8A29E"; x.font='400 28px "IBM Plex Mono", monospace'; x.fillText(pick(DS.source) + "  ·  " + fmtRetrieved(LANG), W/2, 368);
     // bottom block: brand
     x.fillStyle="#D8A24A"; x.font='600 32px "Fira Sans", sans-serif'; x.fillText("AETERNA LABS", W/2, H-120);
