@@ -28,7 +28,9 @@ Am Ende kippt die Kamera in eine 3D-Perspektive und die Windungen fahren in die 
 Der Trichter entsteht, weil die jüngsten Anomalien die größten sind, die äußersten Windungen also
 zugleich die weitesten.
 
-Die Gestaltung folgt der NASA-Visualisierung [SVS #4975](https://svs.gsfc.nasa.gov/4975) und wird
+Das Konzept der Klimaspirale stammt vom Klimawissenschaftler **Ed Hawkins** (University of Reading),
+der die [ursprüngliche Klimaspirale](https://en.wikipedia.org/wiki/Climate_spiral) 2016
+veröffentlichte. Die Gestaltung hier folgt der NASA-Visualisierung [SVS #4975](https://svs.gsfc.nasa.gov/4975) und wird
 deterministisch gerendert, gleiche Eingabe ergibt also immer die gleichen Frames. Die Daten
 reichen hier bis 2026 statt bis 2021.
 

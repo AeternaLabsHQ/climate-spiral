@@ -27,7 +27,9 @@ from above, that traces a flat spiral.
 At the end the camera tilts into a 3D view and the coils lift apart. The funnel appears because
 the most recent anomalies are the largest, so the outermost coils are also the widest.
 
-The design follows NASA's visualization [SVS #4975](https://svs.gsfc.nasa.gov/4975) and renders
+The climate spiral concept was created by climate scientist **Ed Hawkins** (University of Reading),
+who published the [original climate spiral](https://en.wikipedia.org/wiki/Climate_spiral) in 2016.
+The design here follows NASA's visualization [SVS #4975](https://svs.gsfc.nasa.gov/4975) and renders
 deterministically, so the same input always produces the same frames. The data here runs through
 2026 instead of 2021.
 
